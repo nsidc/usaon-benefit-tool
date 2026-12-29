@@ -5,6 +5,11 @@
 
 {% macro node_table(table_id, title, rows, columns) %}
   {% if rows %}
+    <button type="button" class="btn btn-sm btn-dark mt-2" hidden
+            data-node-csv="{{ table_id }}"
+            data-filename="assessment_{{ assessment.id }}_{{ table_id.removeprefix('assessment-') }}.csv">
+      Download {{ title | lower }} CSV
+    </button>
     <div class="table-responsive mb-3" tabindex="0" role="region" aria-labelledby="{{ table_id }}-caption">
       <table id="{{ table_id }}" class="table table-striped table-bordered caption-top">
         <caption id="{{ table_id }}-caption">{{ title }} ({{ rows | length }})</caption>
@@ -63,3 +68,25 @@
     ('Framework URL', 'framework_url'),
   ]) }}
 </details>
+
+<script>
+  document.querySelectorAll('#assessment-node-tables [data-node-csv]').forEach(button => {
+    const table = document.getElementById(button.dataset.nodeCsv);
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      function csvCell(cell) {
+        let text = cell.textContent;
+        // Keep user-entered fields as text when opened in a spreadsheet.
+        if (/^\s*[=+@-]/u.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      const rows = Array.from(table.rows, row => Array.from(row.cells, csvCell).join(','));
+      const csv = new Blob(['\uFEFF', rows.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(csv);
+      link.download = button.dataset.filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  });
+</script>
