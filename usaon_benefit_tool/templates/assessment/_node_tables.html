@@ -1,0 +1,65 @@
+{% set nodes = assessment.assessment_nodes | map(attribute='node') | sort(attribute='id') | sort(attribute='short_name') %}
+{% set benefit_type = types.NodeType.SOCIETAL_BENEFIT_AREA %}
+{% set objects = nodes | rejectattr('type', 'equalto', benefit_type) | list %}
+{% set benefits = nodes | selectattr('type', 'equalto', benefit_type) | list %}
+
+{% macro node_table(table_id, title, rows, columns) %}
+  {% if rows %}
+    <div class="table-responsive mb-3" tabindex="0" role="region" aria-labelledby="{{ table_id }}-caption">
+      <table id="{{ table_id }}" class="table table-striped table-bordered caption-top">
+        <caption id="{{ table_id }}-caption">{{ title }} ({{ rows | length }})</caption>
+        <thead>
+          <tr>
+            {%- for label, field in columns -%}
+              <th scope="col">{{ label }}</th>
+            {%- endfor -%}
+          </tr>
+        </thead>
+        <tbody>
+          {%- for node in rows -%}
+            <tr>
+              {%- for label, field in columns -%}
+                {%- set value = node | attr(field) -%}
+                {%- if loop.first -%}
+                  <th scope="row"><a href="{{ url_for('node.get', node_id=node.id) }}">{{ value or node.title or ('Object #' ~ node.id) }}</a></th>
+                {%- elif field == 'type' -%}
+                  <td>{{ value.value | humanize_enum }}</td>
+                {%- elif field == 'hypothetical' -%}
+                  <td>{{ 'Yes' if value else 'No' }}</td>
+                {%- else -%}
+                  <td>{{ value or '' }}</td>
+                {%- endif -%}
+              {%- endfor -%}
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No {{ title | lower }} in this assessment.</p>
+  {% endif %}
+{% endmacro %}
+
+<details id="assessment-node-tables" class="my-3">
+  <summary class="h5">View node data tables</summary>
+  {{ node_table('assessment-objects', 'Objects', objects, [
+    ('Short Name', 'short_name'),
+    ('Title', 'title'),
+    ('Object Type', 'type'),
+    ('Description', 'description'),
+    ('Website', 'website'),
+    ('Organization', 'organization'),
+    ('Funder', 'funder'),
+    ('Funding Country', 'funding_country'),
+    ('Contact Information', 'contact_information'),
+    ('Persistent Identifier', 'persistent_identifier'),
+    ('Hypothetical', 'hypothetical'),
+  ]) }}
+  {{ node_table('assessment-benefits', 'Societal benefit areas', benefits, [
+    ('Title', 'title'),
+    ('Short Name', 'short_name'),
+    ('Description', 'description'),
+    ('Framework Name', 'framework_name'),
+    ('Framework URL', 'framework_url'),
+  ]) }}
+</details>

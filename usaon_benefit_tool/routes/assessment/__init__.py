@@ -1,10 +1,17 @@
 from flask import Blueprint, Response, flash, render_template, request, url_for
-from flask_login import login_required
+from flask_login import current_user, login_required
+from sqlalchemy.orm import joinedload, selectinload, with_polymorphic
 
 from usaon_benefit_tool import db
 from usaon_benefit_tool._types import RoleName
 from usaon_benefit_tool.forms import FORMS_BY_MODEL
-from usaon_benefit_tool.models.tables import Assessment
+from usaon_benefit_tool.models.tables import (
+    Assessment,
+    AssessmentNode,
+    Node,
+    NodeSubtypeOther,
+    NodeSubtypeSocietalBenefitArea,
+)
 from usaon_benefit_tool.routes.assessment.link import assessment_link_bp
 from usaon_benefit_tool.routes.assessment.links import assessment_links_bp
 from usaon_benefit_tool.routes.assessment.node import assessment_node_bp
@@ -31,10 +38,30 @@ Form = FORMS_BY_MODEL[Assessment]
 @login_required
 def get(assessment_id: str):
     """Display the assessment overview."""
-    assessment = db.get_or_404(Assessment, assessment_id)
+    # Load both metadata subtypes and the diagram links in batches.
+    node_types = with_polymorphic(
+        Node,
+        [NodeSubtypeOther, NodeSubtypeSocietalBenefitArea],
+        aliased=True,
+    )
+    assessment = Assessment.query.options(
+        selectinload(Assessment.assessment_nodes).options(
+            joinedload(AssessmentNode.node.of_type(node_types)),
+            selectinload(AssessmentNode.input_links),
+            selectinload(AssessmentNode.output_links),
+        ),
+    ).get_or_404(assessment_id)
+    show_node_tables = bool(assessment.assessment_nodes) and (
+        current_user.role_id == RoleName.ADMIN
+        or (
+            not assessment.private
+            and assessment.status_id not in {'private', 'archived'}
+        )
+    )
     return render_template(
         'assessment/overview.html',
         assessment=assessment,
+        show_node_tables=show_node_tables,
         sankey_series=sankey(assessment),
     )
 

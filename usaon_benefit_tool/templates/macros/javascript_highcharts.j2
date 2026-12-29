@@ -1,4 +1,4 @@
-{% macro add_javascript__highcharts(sankey_series, assessment) -%}
+{% macro add_javascript__highcharts(sankey_series, assessment, show_node_tables) -%}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
       integrity="sha384-+wQ6VykBLL8GMDIS9ZhDJW60F7uO3cu6UytzszbmWzxubUoilKx2oyS9MhUlCT3e"
       crossorigin="anonymous"></script>
@@ -223,7 +223,18 @@
                 onclick: function() {
                   showCustomDataTable(this);
                 }
+              },
+              {% if show_node_tables %}
+              {
+                text: 'View node data tables',
+                onclick: function() {
+                  const tables = document.getElementById('assessment-node-tables');
+                  tables.open = true;
+                  tables.querySelector('summary').focus();
+                  tables.scrollIntoView({ block: 'start' });
+                }
               }
+              {% endif %}
             ]
           },
         },
@@ -254,7 +265,7 @@
 {% endmacro %}
 
 
-{% macro display_sankey(sankey_series, assessment) -%}
+{% macro display_sankey(sankey_series, assessment, show_node_tables) -%}
   {% include 'includes/highcharts.html' %}
 
   {% if sankey_series.data == [] %}
@@ -263,8 +274,8 @@
     </div>
   {% else %}
     <figure class="highcharts-figure">
-      <div id="highcharts-container" />
+      <div id="highcharts-container"></div>
     </figure>
-    {{ add_javascript__highcharts(sankey_series=sankey_series, assessment=assessment) }}
+    {{ add_javascript__highcharts(sankey_series, assessment, show_node_tables) }}
   {% endif %}
 {% endmacro %}

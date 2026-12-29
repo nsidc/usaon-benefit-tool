@@ -1,3 +1,7 @@
+## NEXT_VERSION
+
+* Show accessible object and societal benefit area tables on assessment overviews
+
 ## v2.8.3 (2026-08-28)
 
 * Fix submit button on edit assessment page

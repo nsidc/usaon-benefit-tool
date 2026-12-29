@@ -23,7 +23,7 @@
     {% endfor %}
   </div>
 
-  {{ display_sankey(sankey_series, assessment=assessment)}}
+  {{ display_sankey(sankey_series, assessment, show_node_tables) }}
   <div style="text-align: center;">
 
     <p> Thicker lines indicate higher criticality; thinner lines indicate lower criticality.</p>
@@ -33,7 +33,9 @@
 
   </div>
 
-
+  {% if show_node_tables %}
+    {% include 'assessment/_node_tables.html' %}
+  {% endif %}
 
   <div>
     {# NOTE: This div has HTMX configuration because it can be used by
