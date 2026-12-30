@@ -79,7 +79,12 @@ def _sankey(assessment: Assessment) -> HighchartsSankeySeries:
     TODO: This is probably going to lead to lots of render calls and worse, lots of
     queries. Needs to be optimized!
     """
-    assessment_nodes: list[AssessmentNode] = assessment.assessment_nodes
+    # Highcharts uses input order for layout. Neither the relationships nor
+    # the set of links guarantee a consistent order across requests.
+    assessment_nodes: list[AssessmentNode] = sorted(
+        assessment.assessment_nodes,
+        key=lambda an: an.id,
+    )
     nodes_simplified: list[HighchartsSankeySeriesNode] = [
         {
             "id": _node_id(an.node),
@@ -90,7 +95,7 @@ def _sankey(assessment: Assessment) -> HighchartsSankeySeries:
         for an in assessment_nodes
     ]
 
-    links = list(
+    links = sorted(
         set(
             chain.from_iterable(
                 [
@@ -99,6 +104,7 @@ def _sankey(assessment: Assessment) -> HighchartsSankeySeries:
                 ],
             ),
         ),
+        key=lambda link: link.id,
     )
     links_simplified: list[HighchartsSankeySeriesLink] = [
         {
