@@ -61,3 +61,35 @@ form input[type=submit] {
   grid-template-columns: 1fr 1fr;
   width: 100%;
 }
+
+#assessment-node-tables table {
+  width: max-content;
+  min-width: 100%;
+}
+
+#assessment-node-tables :is(th, td) {
+  min-width: 9rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+
+#assessment-node-tables td {
+  white-space: pre-line;
+}
+
+#assessment-node-tables th:first-child {
+  max-width: 11rem;
+  position: sticky;
+  left: 0;
+  background-color: var(--bs-body-bg, white);
+}
+
+#assessment-node-tables th a {
+  color: #005494;
+  text-decoration: underline;
+}
+
+#assessment-node-tables caption {
+  color: inherit;
+  font-weight: bold;
+}
