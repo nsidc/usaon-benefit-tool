@@ -56,6 +56,7 @@
         <th>#</th>
 
         <th>Title</th>
+        <th>Short name</th>
         <th>Object type</th>
 
         {% if current_user.role_id == types.RoleName.ADMIN %}
@@ -79,6 +80,8 @@
             {{node.title}}
           </a></strong>
         </td>
+
+        <td>{{node.short_name}}</td>
 
         <td>
 	  {{node.type.value | humanize_enum}}

@@ -16,3 +16,20 @@
   ) }}
 
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if users %}
+    <script>
+      const usersTable = document.querySelector('table')
+      usersTable.querySelector('thead th:last-child').dataset.sortable = 'false'
+
+      // DataTable loses the xlink namespace when it redraws Bootstrap's edit icons.
+      for (const icon of usersTable.querySelectorAll('a.action-icon use')) {
+        icon.setAttribute('href', icon.href.baseVal)
+      }
+    </script>
+    {% import 'macros/datatables.j2' as macros %}
+    {{ macros.datatable_script() }}
+  {% endif %}
+{% endblock %}
